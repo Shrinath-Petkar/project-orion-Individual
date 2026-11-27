@@ -1,0 +1,46 @@
+resources:
+  jobs:
+    project_orion_pipeline:
+      name: Project_Orion_Pipeline
+      description: >-
+        End-to-end Project Orion run: Bronze environment setup and Excel
+        ingestion, Silver SDP pipeline, then Gold dimensions and facts.
+
+      parameters:
+        - name: catalog_name
+          default: ${var.catalog}
+        - name: bronze_schema
+          default: bronze
+        - name: config_schema
+          default: config
+        - name: audit_schema
+          default: audit
+        - name: raw_volume_folder
+          default: raw
+
+      tasks:
+        - task_key: Setup_Bronze_Env
+          notebook_task:
+            notebook_path: ../bronze/01_setup_bronze_env.py
+
+        - task_key: Bronze_Ingestion
+          depends_on:
+            - task_key: Setup_Bronze_Env
+          notebook_task:
+            notebook_path: ../bronze/02_ingest_excel_to_bronze.py
+
+        - task_key: Silver_Pipeline
+          depends_on:
+            - task_key: Bronze_Ingestion
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.project_orion_silver.id}
+
+        - task_key: Gold_Main
+          depends_on:
+            - task_key: Silver_Pipeline
+          notebook_task:
+            notebook_path: ../Gold_Implementations/Main.py
+
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED

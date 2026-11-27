@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    project_orion_silver:
+      name: Project_Orion_Silver_Pipeline
+
+      catalog: ${var.catalog}
+      target: ${var.silver_schema}
+
+      root_path: ../Project_Orion_Silver_Pipeline
+      libraries:
+        - glob:
+            include: ../Project_Orion_Silver_Pipeline/transformations/**
+
+      serverless: true
+      photon: true
+      channel: CURRENT
+      continuous: false

@@ -1,0 +1,31 @@
+# Declarative Automation Bundle — Project Orion
+# Fiction Care Lifesciences | Bronze -> Silver (SDP) -> Gold
+bundle:
+  name: project_orion
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog containing all Project Orion layers
+    default: brickbuilder
+  silver_schema:
+    description: Target schema for the Silver SDP pipeline
+    default: silver
+
+targets:
+  dev:
+    default: true
+    mode: development
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/shrinath.petkar@gmail.com/.bundle/project_orion/prod
+    resources:
+      jobs:
+        project_orion_pipeline:
+          schedule:
+            quartz_cron_expression: '0 0 2 * * ?'
+            timezone_id: Asia/Kolkata
