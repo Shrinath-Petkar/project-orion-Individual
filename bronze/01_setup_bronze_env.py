@@ -53,6 +53,7 @@ schema_setup.create_all()
 
 # COMMAND ----------
 
+# DBTITLE 1,Cell 4 — Create Audit Log Delta Table
 # Cell 5 — Create Audit Log Delta Table
 
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, TimestampType
@@ -81,18 +82,22 @@ class AuditTableSetup:
             StructField("ingested_at",     TimestampType(),False),  # timestamp
         ])
 
-        # Create empty Delta table with this schema
-        empty_df = spark.createDataFrame([], audit_schema)
+        # Create only if missing — never wipe existing audit history
+        # (this notebook runs as the first task of every job run)
+        if not spark.catalog.tableExists(self.table_name):
+            empty_df = spark.createDataFrame([], audit_schema)
 
-        (
-            empty_df.write
-            .format("delta")
-            .mode("overwrite")
-            .saveAsTable(self.table_name)
-        )
+            (
+                empty_df.write
+                .format("delta")
+                .mode("overwrite")
+                .saveAsTable(self.table_name)
+            )
 
-        print(f"✅ Audit log table created : {self.table_name}")
-        print(f"   Columns : run_id | sheet_name | target_table | status | rows_ingested | error_message | ingested_at")
+            print(f"✅ Audit log table created : {self.table_name}")
+            print(f"   Columns : run_id | sheet_name | target_table | status | rows_ingested | error_message | ingested_at")
+        else:
+            print(f"✅ Audit log table exists — existing data preserved : {self.table_name}")
 
 
 # ── Run Audit Table Setup ────────────────────────────────
@@ -112,6 +117,7 @@ audit_table_setup.create_table()
 
 # COMMAND ----------
 
+# DBTITLE 1,Cell 6 — Create Ingestion Watermark Table
 # Cell 5 — Create Ingestion Watermark Table
 
 from pyspark.sql.types import (
@@ -152,20 +158,25 @@ class WatermarkTableSetup:
             StructField("last_run_at",          TimestampType(), True),
         ])
 
-        empty_df = spark.createDataFrame([], watermark_schema)
+        # Create only if missing — never wipe existing watermarks
+        # (this notebook runs as the first task of every job run)
+        if not spark.catalog.tableExists(self.table_name):
+            empty_df = spark.createDataFrame([], watermark_schema)
 
-        (
-            empty_df.write
-            .format("delta")
-            .mode("overwrite")
-            .saveAsTable(self.table_name)
-        )
+            (
+                empty_df.write
+                .format("delta")
+                .mode("overwrite")
+                .saveAsTable(self.table_name)
+            )
 
-        print(f"✅ Watermark table created : {self.table_name}")
-        print(f"   Columns :")
-        print(f"   sheet_name | target_table | last_run_id |")
-        print(f"   last_watermark_value | rows_inserted |")
-        print(f"   rows_skipped | total_rows | last_run_at")
+            print(f"✅ Watermark table created : {self.table_name}")
+            print(f"   Columns :")
+            print(f"   sheet_name | target_table | last_run_id |")
+            print(f"   last_watermark_value | rows_inserted |")
+            print(f"   rows_skipped | total_rows | last_run_at")
+        else:
+            print(f"✅ Watermark table exists — existing data preserved : {self.table_name}")
 
 
 # ── Run ───────────────────────────────────────────────────

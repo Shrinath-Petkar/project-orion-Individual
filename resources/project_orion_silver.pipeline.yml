@@ -15,3 +15,9 @@ resources:
       photon: true
       channel: CURRENT
       continuous: false
+
+      # Python environment — required by transformations/my_transformation.py
+      # (MongoConfigLoader imports pymongo to fetch silver/dq config from Atlas)
+      environment:
+        dependencies:
+          - pymongo==4.8.0

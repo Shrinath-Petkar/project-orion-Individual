@@ -152,6 +152,7 @@ print(f"   Log table   : {FW_LOG_TABLE}")
 
 # COMMAND ----------
 
+# DBTITLE 1,Cell 6 — CSV Ingester Class
 # Cell 4 — CSV Ingester Class (modified_date + Hash Based Incremental)
 
 import re
@@ -211,6 +212,25 @@ class ExcelIngester:
 
         for old, new in zip(df.columns, clean_columns):
             df = df.withColumnRenamed(old, new)
+        return df
+
+    def _cast_time_columns(self, df):
+        """
+        Casts TIME-typed columns (inferred from HH:MM:SS values in the
+        CSV) to STRING. Delta Lake does not support the TIME data type
+        on all runtimes — the Silver SDP pipeline fails reading bronze
+        tables that contain it (DELTA_TIME_TYPE_NOT_SUPPORTED).
+        """
+        for field in df.schema.fields:
+            type_str = field.dataType.simpleString().lower()
+            # match "time" and "time(6)" (with precision) but NOT "timestamp"
+            is_time = (
+                type_str == "time"
+                or (type_str.startswith("time(") and type_str.endswith(")"))
+            )
+            if is_time:
+                print(f"   🕐  Cast {type_str.upper()} → STRING : {field.name}")
+                df = df.withColumn(field.name, col(field.name).cast("string"))
         return df
 
     def _compute_row_hash(self, df):
@@ -285,9 +305,15 @@ class ExcelIngester:
         Layer 2 → hash comparison → insert only new rows
         """
         # Layer 1 — Date filter
-        df_filtered = df.filter(
-            to_date(col(watermark_column)) > lit(str(last_watermark))
-        )
+        # Skip when no watermark (bronze table exists but its watermark row
+        # is missing) — fall back to hash-only comparison instead of
+        # casting a literal 'None' string to DATE
+        if last_watermark is None:
+            df_filtered = df
+        else:
+            df_filtered = df.filter(
+                to_date(col(watermark_column)) > lit(str(last_watermark))
+            )
 
         date_filtered_count = df_filtered.count()
         print(f"   📅 Date filter   : {date_filtered_count} rows pass")
@@ -340,6 +366,12 @@ class ExcelIngester:
             .option("inferSchema", "true")
             .load(csv_path)
         )
+
+        # Step 1b — Cast TIME columns to STRING
+        # (CSV schema inference maps HH:MM:SS values to the TIME type,
+        #  which Delta Lake does not support on all runtimes — bronze
+        #  must never store it or the Silver SDP reads will fail)
+        df = self._cast_time_columns(df)
 
         # Step 2 — Sanitize columns
         df = self._sanitize_columns(df)

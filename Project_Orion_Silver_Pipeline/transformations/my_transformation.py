@@ -151,9 +151,15 @@ def _parse_date_generic(df, column):
     )
 
 def _parse_timestamp_generic(df, column):
+    # Time-only formats come last: bronze stores time-of-day columns
+    # (login_time, logout_time, ...) as "HH:mm:ss" strings, because
+    # Delta Lake cannot persist the TIME type. try_to_timestamp maps
+    # them to the epoch-date timestamp (1970-01-01 09:42:00) instead
+    # of silently nulling the value and failing every not_null rule.
     formats = [
         'M/d/yy H:mm', 'M/d/yy HH:mm', 'MM/dd/yy HH:mm', 'dd/MM/yyyy HH:mm',
         'd/M/yy HH:mm', 'yyyy-MM-dd HH:mm:ss',
+        'HH:mm:ss', 'H:mm:ss', 'HH:mm', 'H:mm',
     ]
     return df.withColumn(
         column,
