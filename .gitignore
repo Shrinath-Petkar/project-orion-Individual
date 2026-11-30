@@ -31,6 +31,7 @@ ENV/
 
 # --- Notebooks ---
 .ipynb_checkpoints/
+*.ipynb
 
 # --- Secrets & credentials (NEVER commit) ---
 # MongoDB, PATs and other credentials live in the Databricks
