@@ -27,9 +27,10 @@ targets:
     mode: production
     workspace:
       root_path: /Workspace/Users/shrinath.petkar@gmail.com/.bundle/project_orion/prod
-    resources:
-      jobs:
-        project_orion_pipeline:
-          schedule:
-            quartz_cron_expression: '0 0 2 * * ?'
-            timezone_id: Asia/Kolkata
+    # Scheduler intentionally removed for now — re-add when needed:
+    # resources:
+    #   jobs:
+    #     project_orion_pipeline:
+    #       schedule:
+    #         quartz_cron_expression: '0 0 2 * * ?'
+    #         timezone_id: Asia/Kolkata
