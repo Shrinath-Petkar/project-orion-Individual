@@ -41,6 +41,13 @@ resources:
           notebook_task:
             notebook_path: ../Gold_Implementations/Main.py
 
+        - task_key: Refresh_Analytics_Dashboard
+          depends_on:
+            - task_key: Gold_Main
+          dashboard_task:
+            dashboard_id: ${resources.dashboards.project_orion_analytics.id}
+            warehouse_id: ${var.warehouse_id}
+
       queue:
         enabled: true
       performance_target: PERFORMANCE_OPTIMIZED

@@ -1,0 +1,6 @@
+resources:
+  dashboards:
+    project_orion_analytics:
+      display_name: Project Orion Analytics
+      file_path: ../dashboards/project_orion_analytics.lvdash.json
+      warehouse_id: ${var.warehouse_id}

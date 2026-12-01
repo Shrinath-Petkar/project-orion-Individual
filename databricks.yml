@@ -13,6 +13,10 @@ variables:
   silver_schema:
     description: Target schema for the Silver SDP pipeline
     default: silver
+  warehouse_id:
+    description: SQL warehouse for the Project Orion analytics dashboard
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 targets:
   dev:

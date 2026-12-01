@@ -1,0 +1,2071 @@
+{
+  "datasets": [
+    {
+      "name": "sales",
+      "displayName": "Sales (Gold)",
+      "queryLines": [
+        "SELECT dd.year AS year, dd.month AS month, dd.month_name AS month_name, dd.quarter AS quarter, dd.full_date AS full_date, dt.territory AS territory, fs.primary_sales AS primary_sales, fs.secondary_sales AS secondary_sales, fs.growth_pct AS growth_pct, fs.achievement_pct AS achievement_pct FROM brickbuilder.gold.fact_sales AS fs INNER JOIN brickbuilder.gold.dim_territory AS dt ON fs.territory_key = dt.territory_key INNER JOIN brickbuilder.gold.dim_date AS dd ON fs.date_key = dd.date_key"
+      ]
+    },
+    {
+      "name": "field_perf",
+      "displayName": "Field Force Performance (Gold)",
+      "queryLines": [
+        "SELECT de.employee_name AS employee_name, de.designation AS designation, de.region AS region, de.reporting_manager AS reporting_manager, dt.territory AS territory, fp.compliance_pct AS compliance_pct, fp.coverage_pct AS coverage_pct, fp.avg_calls_per_day AS avg_calls_per_day, fp.growth_pct AS growth_pct FROM brickbuilder.gold.fact_fso_performance AS fp INNER JOIN brickbuilder.gold.dim_employee AS de ON fp.employee_key = de.employee_key INNER JOIN brickbuilder.gold.dim_territory AS dt ON fp.territory_key = dt.territory_key"
+      ]
+    },
+    {
+      "name": "visits",
+      "displayName": "Doctor Visits (Gold)",
+      "queryLines": [
+        "SELECT dd.year AS year, dd.month AS month, dd.month_name AS month_name, dd.full_date AS full_date, doc.doctor_name AS doctor_name, doc.speciality AS speciality, b.brand AS brand, de.employee_name AS employee_name, de.designation AS designation, de.region AS region, de.territory AS territory, v.call_status AS call_status, CASE WHEN v.call_status = 'Completed' THEN 1 ELSE 0 END AS is_completed, v.samples_given AS samples_given, v.call_duration_min AS call_duration_min FROM brickbuilder.gold.fact_doctor_visit AS v INNER JOIN brickbuilder.gold.dim_doctor AS doc ON v.doctor_key = doc.doctor_key INNER JOIN brickbuilder.gold.dim_brand AS b ON v.brand_key = b.brand_key INNER JOIN brickbuilder.gold.dim_employee AS de ON v.employee_key = de.employee_key INNER JOIN brickbuilder.gold.dim_date AS dd ON v.date_key = dd.date_key"
+      ]
+    },
+    {
+      "name": "prescriptions",
+      "displayName": "Prescriptions (Gold)",
+      "queryLines": [
+        "SELECT dd.year AS year, dd.month AS month, dd.month_name AS month_name, dd.full_date AS full_date, doc.doctor_name AS doctor_name, doc.speciality AS speciality, b.brand AS brand, dt.territory AS territory, p.rx_count AS rx_count FROM brickbuilder.gold.fact_prescription AS p INNER JOIN brickbuilder.gold.dim_doctor AS doc ON p.doctor_key = doc.doctor_key INNER JOIN brickbuilder.gold.dim_brand AS b ON p.brand_key = b.brand_key INNER JOIN brickbuilder.gold.dim_territory AS dt ON p.territory_key = dt.territory_key INNER JOIN brickbuilder.gold.dim_date AS dd ON p.date_key = dd.date_key"
+      ]
+    },
+    {
+      "name": "field_activity",
+      "displayName": "MTP Field Activity (Gold)",
+      "queryLines": [
+        "SELECT dd.year AS year, dd.month AS month, dd.month_name AS month_name, dd.full_date AS full_date, de.employee_name AS employee_name, de.designation AS designation, de.region AS region, m.planned_doctors AS planned_doctors, m.actual_doctors AS actual_doctors, m.mtp_adherence_pct AS mtp_adherence_pct FROM brickbuilder.gold.fact_mtp AS m INNER JOIN brickbuilder.gold.dim_employee AS de ON m.employee_key = de.employee_key INNER JOIN brickbuilder.gold.dim_date AS dd ON m.date_key = dd.date_key"
+      ]
+    },
+    {
+      "name": "training",
+      "displayName": "Training (Gold)",
+      "queryLines": [
+        "SELECT dd.year AS year, dd.month AS month, dd.month_name AS month_name, de.employee_name AS employee_name, de.designation AS designation, de.region AS region, t.training_name AS training_name, t.status AS status, CASE WHEN t.status = 'Completed' THEN 1 ELSE 0 END AS is_completed, t.quiz_score AS quiz_score FROM brickbuilder.gold.fact_training AS t INNER JOIN brickbuilder.gold.dim_employee AS de ON t.employee_key = de.employee_key INNER JOIN brickbuilder.gold.dim_date AS dd ON t.date_key = dd.date_key"
+      ]
+    },
+    {
+      "name": "geo",
+      "displayName": "Geo Validation (Gold)",
+      "queryLines": [
+        "SELECT de.employee_name AS employee_name, de.designation AS designation, de.region AS region, g.geo_status AS geo_status, CASE WHEN g.geo_status = 'Valid' THEN 1 ELSE 0 END AS is_valid FROM brickbuilder.gold.fact_geo_validation AS g INNER JOIN brickbuilder.gold.dim_employee AS de ON g.employee_key = de.employee_key"
+      ]
+    },
+    {
+      "name": "certifications",
+      "displayName": "Certifications (Gold)",
+      "queryLines": [
+        "SELECT de.employee_name AS employee_name, de.designation AS designation, de.region AS region, c.certification_name AS certification_name, c.status AS status, c.issue_date AS issue_date, c.expiry_date AS expiry_date FROM brickbuilder.gold.fact_certification AS c INNER JOIN brickbuilder.gold.dim_employee AS de ON c.employee_key = de.employee_key"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_primary_sales",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "primary_sales_total",
+                      "expression": "SUM(`primary_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Primary Sales",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "primary_sales_total",
+                  "displayName": "Primary Sales",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "INR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_secondary_sales",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "secondary_sales_total",
+                      "expression": "SUM(`secondary_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Secondary Sales",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "secondary_sales_total",
+                  "displayName": "Secondary Sales",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "INR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_growth",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "avg_growth",
+                      "expression": "AVG(`growth_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Growth %",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_growth",
+                  "displayName": "Avg Growth %",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_achievement",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "avg_achievement",
+                      "expression": "AVG(`achievement_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Achievement %",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_achievement",
+                  "displayName": "Avg Achievement %",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_rx",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "prescriptions",
+                  "fields": [
+                    {
+                      "name": "rx_total",
+                      "expression": "SUM(`rx_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Prescriptions",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "rx_total",
+                  "displayName": "Total Prescriptions",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_visit_completion",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "visits",
+                  "fields": [
+                    {
+                      "name": "visit_completion",
+                      "expression": "AVG(`is_completed`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Visit Completion",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "visit_completion",
+                  "displayName": "Visit Completion",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly_sales_line",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "DATE_TRUNC('MONTH', `full_date`)"
+                    },
+                    {
+                      "name": "primary_total",
+                      "expression": "SUM(`primary_sales`)"
+                    },
+                    {
+                      "name": "secondary_total",
+                      "expression": "SUM(`secondary_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Monthly Sales: Primary vs Secondary",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "primary_total",
+                      "displayName": "Primary Sales"
+                    },
+                    {
+                      "fieldName": "secondary_total",
+                      "displayName": "Secondary Sales"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "rx_by_brand_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "prescriptions",
+                  "fields": [
+                    {
+                      "name": "brand",
+                      "expression": "`brand`"
+                    },
+                    {
+                      "name": "rx_total",
+                      "expression": "SUM(`rx_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Prescription Share by Brand",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "rx_total",
+                  "displayName": "Prescriptions",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "brand",
+                  "displayName": "Brand",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 3,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top_territories_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "territory",
+                      "expression": "`territory`"
+                    },
+                    {
+                      "name": "primary_total",
+                      "expression": "SUM(`primary_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Top Territories by Primary Sales",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "territory",
+                  "displayName": "Territory",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "primary_total"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "primary_total",
+                  "displayName": "Primary Sales",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "field_force",
+      "displayName": "Field Force Performance",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_compliance",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "avg_compliance",
+                      "expression": "AVG(`compliance_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Compliance %",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_compliance",
+                  "displayName": "Avg Compliance %",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_coverage",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "avg_coverage",
+                      "expression": "AVG(`coverage_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Doctor Coverage %",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_coverage",
+                  "displayName": "Avg Doctor Coverage %",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_calls_per_day",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "avg_calls",
+                      "expression": "AVG(`avg_calls_per_day`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Calls per Day",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_calls",
+                  "displayName": "Avg Calls per Day",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "compliance_by_designation",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "designation",
+                      "expression": "`designation`"
+                    },
+                    {
+                      "name": "avg_compliance",
+                      "expression": "AVG(`compliance_pct`)"
+                    },
+                    {
+                      "name": "avg_coverage",
+                      "expression": "AVG(`coverage_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Compliance & Coverage by Designation",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "designation",
+                  "displayName": "Designation",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "avg_compliance",
+                      "displayName": "Compliance %"
+                    },
+                    {
+                      "fieldName": "avg_coverage",
+                      "displayName": "Coverage %"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "geo_status_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "geo",
+                  "fields": [
+                    {
+                      "name": "geo_status",
+                      "expression": "`geo_status`"
+                    },
+                    {
+                      "name": "validation_count",
+                      "expression": "COUNT(*)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Geo Validation Status",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "validation_count",
+                  "displayName": "Validations",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "geo_status",
+                  "displayName": "Status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "coverage_growth_scatter",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "coverage_pct",
+                      "expression": "`coverage_pct`"
+                    },
+                    {
+                      "name": "growth_pct",
+                      "expression": "`growth_pct`"
+                    },
+                    {
+                      "name": "designation",
+                      "expression": "`designation`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "scatter",
+              "frame": {
+                "title": "Coverage vs Growth by Rep",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "coverage_pct",
+                  "displayName": "Doctor Coverage %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "growth_pct",
+                  "displayName": "Growth %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "designation",
+                  "displayName": "Designation",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fso_leaderboard_table",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "employee_name",
+                      "expression": "`employee_name`"
+                    },
+                    {
+                      "name": "designation",
+                      "expression": "`designation`"
+                    },
+                    {
+                      "name": "territory",
+                      "expression": "`territory`"
+                    },
+                    {
+                      "name": "avg_compliance",
+                      "expression": "AVG(`compliance_pct`)"
+                    },
+                    {
+                      "name": "avg_coverage",
+                      "expression": "AVG(`coverage_pct`)"
+                    },
+                    {
+                      "name": "avg_calls",
+                      "expression": "AVG(`avg_calls_per_day`)"
+                    },
+                    {
+                      "name": "avg_growth",
+                      "expression": "AVG(`growth_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Field Force Leaderboard",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "employee_name",
+                    "displayName": "Employee"
+                  },
+                  {
+                    "fieldName": "designation",
+                    "displayName": "Designation"
+                  },
+                  {
+                    "fieldName": "territory",
+                    "displayName": "Territory"
+                  },
+                  {
+                    "fieldName": "avg_compliance",
+                    "displayName": "Compliance %"
+                  },
+                  {
+                    "fieldName": "avg_coverage",
+                    "displayName": "Coverage %"
+                  },
+                  {
+                    "fieldName": "avg_calls",
+                    "displayName": "Calls/Day"
+                  },
+                  {
+                    "fieldName": "avg_growth",
+                    "displayName": "Growth %"
+                  }
+                ]
+              },
+              "rowsPerPage": 25,
+              "displayRowNumbers": true,
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "engagement",
+      "displayName": "Doctor & Brand Engagement",
+      "layout": [
+        {
+          "widget": {
+            "name": "visits_by_speciality",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "visits",
+                  "fields": [
+                    {
+                      "name": "speciality",
+                      "expression": "`speciality`"
+                    },
+                    {
+                      "name": "visit_count",
+                      "expression": "COUNT(*)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Doctor Visits by Speciality",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "speciality",
+                  "displayName": "Speciality",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "visit_count",
+                  "displayName": "Visits",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "call_status_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "visits",
+                  "fields": [
+                    {
+                      "name": "call_status",
+                      "expression": "`call_status`"
+                    },
+                    {
+                      "name": "visit_count",
+                      "expression": "COUNT(*)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Visit Outcomes",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "visit_count",
+                  "displayName": "Visits",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "call_status",
+                  "displayName": "Outcome",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top_doctors_rx",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "prescriptions",
+                  "fields": [
+                    {
+                      "name": "doctor_name",
+                      "expression": "`doctor_name`"
+                    },
+                    {
+                      "name": "rx_total",
+                      "expression": "SUM(`rx_count`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`doctor_name` IS NOT NULL"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Top Doctors by Prescriptions (named doctors only)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "doctor_name",
+                  "displayName": "Doctor",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "rx_total"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "rx_total",
+                  "displayName": "Prescriptions",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "samples_by_brand",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "visits",
+                  "fields": [
+                    {
+                      "name": "brand",
+                      "expression": "`brand`"
+                    },
+                    {
+                      "name": "samples_total",
+                      "expression": "SUM(`samples_given`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Samples Given by Brand",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "brand",
+                  "displayName": "Brand",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "samples_total",
+                  "displayName": "Samples Given",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "rx_trend_line",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "prescriptions",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "DATE_TRUNC('MONTH', `full_date`)"
+                    },
+                    {
+                      "name": "rx_total",
+                      "expression": "SUM(`rx_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Monthly Prescription Trend",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "rx_total",
+                  "displayName": "Prescriptions",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "training_compliance",
+      "displayName": "Training & Compliance",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_training_completion",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "training",
+                  "fields": [
+                    {
+                      "name": "training_completion",
+                      "expression": "AVG(`is_completed`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Training Completion",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "training_completion",
+                  "displayName": "Training Completion",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_quiz_score",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "training",
+                  "fields": [
+                    {
+                      "name": "avg_quiz",
+                      "expression": "AVG(`quiz_score`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Quiz Score",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_quiz",
+                  "displayName": "Avg Quiz Score",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_geo_valid",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "geo",
+                  "fields": [
+                    {
+                      "name": "geo_valid_share",
+                      "expression": "AVG(`is_valid`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Geo-Valid Visit Share",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "geo_valid_share",
+                  "displayName": "Geo-Valid Share",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "quiz_by_training",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "training",
+                  "fields": [
+                    {
+                      "name": "training_name",
+                      "expression": "`training_name`"
+                    },
+                    {
+                      "name": "avg_score",
+                      "expression": "AVG(`quiz_score`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Avg Quiz Score by Training Program",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "training_name",
+                  "displayName": "Training",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_score",
+                  "displayName": "Avg Quiz Score",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cert_status_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "certifications",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "cert_count",
+                      "expression": "COUNT(*)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Certification Status",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "cert_count",
+                  "displayName": "Certifications",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "status",
+                  "displayName": "Status",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mtp_by_region",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_activity",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "avg_adherence",
+                      "expression": "AVG(`mtp_adherence_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Avg MTP Adherence % by Region",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "displayName": "Region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_adherence",
+                  "displayName": "MTP Adherence %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "mtp_by_month",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "field_activity",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "DATE_TRUNC('MONTH', `full_date`)"
+                    },
+                    {
+                      "name": "avg_adherence",
+                      "expression": "AVG(`mtp_adherence_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "MTP Adherence Trend",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "displayName": "Month",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_adherence",
+                  "displayName": "MTP Adherence %",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "year_filter",
+            "queries": [
+              {
+                "name": "sales_year_q",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "visits_year_q",
+                "query": {
+                  "datasetName": "visits",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "rx_year_q",
+                "query": {
+                  "datasetName": "prescriptions",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "mtp_year_q",
+                "query": {
+                  "datasetName": "field_activity",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "training_year_q",
+                "query": {
+                  "datasetName": "training",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Year",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "year",
+                    "queryName": "sales_year_q",
+                    "displayName": "Year"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "visits_year_q"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "rx_year_q"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "mtp_year_q"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "training_year_q"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "region_filter",
+            "queries": [
+              {
+                "name": "fp_region_q",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "visits_region_q",
+                "query": {
+                  "datasetName": "visits",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "mtp_region_q",
+                "query": {
+                  "datasetName": "field_activity",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "training_region_q",
+                "query": {
+                  "datasetName": "training",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Region",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "region",
+                    "queryName": "fp_region_q",
+                    "displayName": "Region"
+                  },
+                  {
+                    "fieldName": "region",
+                    "queryName": "visits_region_q"
+                  },
+                  {
+                    "fieldName": "region",
+                    "queryName": "mtp_region_q"
+                  },
+                  {
+                    "fieldName": "region",
+                    "queryName": "training_region_q"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "territory_filter",
+            "queries": [
+              {
+                "name": "sales_territory_q",
+                "query": {
+                  "datasetName": "sales",
+                  "fields": [
+                    {
+                      "name": "territory",
+                      "expression": "`territory`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "fp_territory_q",
+                "query": {
+                  "datasetName": "field_perf",
+                  "fields": [
+                    {
+                      "name": "territory",
+                      "expression": "`territory`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "rx_territory_q",
+                "query": {
+                  "datasetName": "prescriptions",
+                  "fields": [
+                    {
+                      "name": "territory",
+                      "expression": "`territory`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Territory",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "territory",
+                    "queryName": "sales_territory_q",
+                    "displayName": "Territory"
+                  },
+                  {
+                    "fieldName": "territory",
+                    "queryName": "fp_territory_q"
+                  },
+                  {
+                    "fieldName": "territory",
+                    "queryName": "rx_territory_q"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "speciality_filter",
+            "queries": [
+              {
+                "name": "visits_speciality_q",
+                "query": {
+                  "datasetName": "visits",
+                  "fields": [
+                    {
+                      "name": "speciality",
+                      "expression": "`speciality`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "rx_speciality_q",
+                "query": {
+                  "datasetName": "prescriptions",
+                  "fields": [
+                    {
+                      "name": "speciality",
+                      "expression": "`speciality`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Speciality",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "speciality",
+                    "queryName": "visits_speciality_q",
+                    "displayName": "Speciality"
+                  },
+                  {
+                    "fieldName": "speciality",
+                    "queryName": "rx_speciality_q"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
